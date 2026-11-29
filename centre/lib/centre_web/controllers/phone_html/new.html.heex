@@ -1,0 +1,64 @@
+<Layouts.app flash={@flash} current={:phone}>
+  <section class="intro enrol">
+    <p class="kicker">Add a phone</p>
+    <h1>Point the app at this centre.</h1>
+    <p class="lead">
+      This code says where the centre is and nothing else. The Minicrypt app opens it, asks
+      the centre for a seed over its own connection, and the phone has an account here.
+    </p>
+
+    <div :if={@link == nil} id="no-link" class="outcome" data-state="waiting" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <p>
+        <strong>No code to show.</strong>
+        A phone reaches a centre over TLS only, and this page is served at <code>{@endpoint}</code>.
+      </p>
+    </div>
+
+    <div :if={@link} class="qr">
+      <figure>
+        {raw(@qr)}
+        <figcaption>
+          <span class="kicker">Centre {@centre_id}</span>
+          <code>{@endpoint}</code>
+        </figcaption>
+      </figure>
+      <ol class="howto">
+        <li>Open the Minicrypt app and choose to add a centre.</li>
+        <li>
+          Point the camera at the code, or open <a href={@link}>this link</a> on the phone.
+        </li>
+        <li>The app does the rest. No name, no email, no password.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="facts">
+    <p class="kicker">What the phone gets</p>
+    <dl>
+      <div>
+        <dt>A seed nobody else saw</dt>
+        <dd>
+          The phone asks for the seed itself, over TLS. It never crosses this page or any
+          screen. The centre and the phone each record the key exchange of that connection,
+          and the account is made only if the two agree.
+        </dd>
+      </div>
+      <div>
+        <dt>Level 1 of 3</dt>
+        <dd>
+          A seed that crossed a network stays secret for as long as the key exchange under
+          that TLS connection is unbroken. That is level 1.
+        </dd>
+      </div>
+      <div>
+        <dt>In person is worth more</dt>
+        <dd>
+          A seed that an introducer hands you in person never crosses a network. It earns
+          level 2, and two from unrelated introducers earn level 3. Add one to this phone
+          later and its key rests on both: breaking TLS then opens nothing.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Layouts.app>

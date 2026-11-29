@@ -1,0 +1,48 @@
+[package]
+name = "minicrypt-sitekit"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Minicrypt Draft 0.8: the site's state machine, a facade for applications, an HTTP server for the one URL of the profile and an offline tool for the identity key."
+publish = false
+
+[features]
+# For tests only. Lets a test or the harness read keys out of a `Site`, and set what layer 5
+# supplies without a signature. A build that handles real keys MUST NOT turn this on.
+inspect = []
+# The two binaries: `minicrypt-site`, a blocking HTTP server around the facade, and
+# `minicrypt-site-key`, the offline tool for the identity key.
+cli = ["dep:tiny_http", "dep:getrandom"]
+
+[dependencies]
+minicrypt-core = { path = "../core", features = ["pq"] }
+zeroize = "1.9"
+tiny_http = { version = "0.12", optional = true }
+getrandom = { version = "0.2", optional = true }
+
+[dev-dependencies]
+minicrypt-sitekit = { path = ".", features = ["inspect"] }
+
+# Hash-based signatures and ML-KEM are generic code compiled into dependencies. Unoptimised,
+# one signature takes seconds.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[[bin]]
+name = "minicrypt-site"
+path = "src/bin/site.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "minicrypt-site-key"
+path = "src/bin/site_key.rs"
+required-features = ["cli"]
+
+# The line-based harness the Python driver runs beside the model (model_driver/drive.py).
+[[bin]]
+name = "site-harness"
+path = "src/bin/harness.rs"
+required-features = ["inspect"]

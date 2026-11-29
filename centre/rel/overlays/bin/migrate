@@ -1,0 +1,5 @@
+#!/bin/sh
+# Brings the database to the schema of this release. The centre is not started.
+set -eu
+cd -P -- "$(dirname -- "$0")"
+exec ./centre eval Centre.Release.migrate

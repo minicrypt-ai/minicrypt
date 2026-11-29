@@ -1,0 +1,143 @@
+=== p01_late_objection_after_call.py
+variant=missed owner objects at W3 between hear and publish=True  | W3 on the call: missed | objection: taken
+    change made: True | signatures after the call: two hourly, eight daily, one 110 days on (quorum 3; honest and reachable: 3): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    W3 on the newest: 'the owner withdrew this announcement' | W3 catch_up to it: 'too few witnesses' | centre asks W3 for its objection and takes it: "not this site's identity key"
+    snapshots a reader that needs witnesses took: 0 of 11
+variant=missed owner objects at W3 between hear and publish=False | W3 on the call: missed | objection: -
+    change made: True | signatures after the call: two hourly, eight daily, one 110 days on (quorum 3; honest and reachable: 3): [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+    W3 on the newest: None | W3 catch_up to it: 'does not follow the last snapshot signed' | centre asks W3 for its objection and takes it: 'none held'
+    snapshots a reader that needs witnesses took: 11 of 11
+variant=raced  owner objects at W3 between hear and publish=False | W3 on the call: this witness has not seen the announcement for a waiting period | objection: -
+    change made: True | signatures after the call: two hourly, eight daily, one 110 days on (quorum 3; honest and reachable: 3): [2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3]
+    W3 on the newest: None | W3 catch_up to it: 'does not follow the last snapshot signed' | centre asks W3 for its objection and takes it: 'none held'
+    snapshots a reader that needs witnesses took: 3 of 11
+variant=raced  owner objects at W3 between hear and publish=True  | W3 on the call: this witness has not seen the announcement for a waiting period | objection: taken
+    change made: True | signatures after the call: two hourly, eight daily, one 110 days on (quorum 3; honest and reachable: 3): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    W3 on the newest: 'the owner withdrew this announcement' | W3 catch_up to it: 'too few witnesses' | centre asks W3 for its objection and takes it: "not this site's identity key"
+    snapshots a reader that needs witnesses took: 0 of 11
+=== p02_count_that_cannot_start.py
+case A: signatures while two were away: [2, 2, 2, 2, 2, 2, 2, 2] | from their return, over 120 days (quorum 3, honest and reachable: 4): [2, 2, 2, 2, 2, 2, 2, 2]
+    newest shows: identity the owner`s, announcement still shown, 120 days past its date
+    W2 on the newest: 'this witness has not seen the announcement for a waiting period' | W2 holds a count: False | W2 catch_up: 'too few witnesses'
+    a reader that needs witnesses took: [False, False, False, False, False, False, False, False]
+case B: signatures while two were away: [2, 2, 2, 2, 2, 2, 2, 2] | from their return, over 120 days (quorum 3, honest and reachable: 3): [2, 2, 2, 2, 2, 2, 2, 2]
+    newest shows: identity the owner`s, announcement still shown, 120 days past its date
+    W2 on the newest: 'this witness has not seen the announcement for a waiting period' | W2 holds a count: False | W2 catch_up: 'too few witnesses'
+    a reader that needs witnesses took: [False, False, False, False, False, False, False, False]
+case C: signatures while two were away: [3, 3, 3, 3, 3, 3, 3, 3] | from their return, over 120 days (quorum 3, honest and reachable: 3): [2, 2, 2, 2, 2, 2, 2, 2]
+    newest shows: identity theirs, announcement none, 120 days past its date
+    W2 on the newest: 'this witness has not seen the announcement for a waiting period' | W2 holds a count: False | W2 catch_up: 'too few witnesses'
+    a reader that needs witnesses took: [False, False, False, False, False, False, False, False]
+    C only: W2 catches up to the call (3 signatures): None | an hour on: 2 signatures | seven days on: 3
+=== p03_rebased_past_the_date.py
+manifest after the date | days counted by W0, W1, W2 when it came: {100: 7, 101: 7, 102: 7}
+    after begin (compares from, holds a count, settled): {100: (3, True, 1), 101: (3, True, 1), 102: (3, False, 0)}
+    signatures, a snapshot a day for 9 days and one 100 days on (quorum 3; honest and reachable: 3): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    newest: identity the owner`s, announcement still shown | W2: 'this witness has not seen the announcement for a waiting period'
+    a reader that needs witnesses took: [False, False, False, False, False, False, False, False, False, False]
+manifest before the date | days counted by W0, W1, W2 when it came: {100: 6, 101: 6, 102: 6}
+    after begin (compares from, holds a count, settled): {100: (3, True, 0), 101: (3, True, 0), 102: (3, False, 0)}
+    signatures, a snapshot a day for 9 days and one 100 days on (quorum 3; honest and reachable: 3): [2, 2, 2, 2, 2, 2, 3, 3, 3, 3]
+    newest: identity theirs, announcement none | W2: None
+    a reader that needs witnesses took: [False, False, False, False, False, False, True, True, True, True]
+=== p04_two_manifests_after_a_call.py
+rosters: new  | middle roster signed the change: 0 []
+    second roster (compares from, settled): {104: (2, 1), 105: (2, 1), 106: (2, 1), 107: (2, 1)}
+    third roster  (compares from, settled): {108: (2, 0), 109: (2, 0), 110: (2, 0), 111: (2, 0)}
+    signatures on five snapshots over 120 days (quorum 3, four honest and reachable): [0, 0, 0, 0, 0] | they say: ['this witness has not seen the announcement for a waiting period']
+    after the centre starts them again: 0
+rosters: new  | middle roster signed the change: 2 [None, None]
+    second roster (compares from, settled): {104: (2, 1), 105: (2, 1), 106: (2, 1), 107: (2, 1)}
+    third roster  (compares from, settled): {108: (2, 0), 109: (2, 0), 110: (2, 0), 111: (2, 0)}
+    signatures on five snapshots over 120 days (quorum 3, four honest and reachable): [0, 0, 0, 0, 0] | they say: ['this witness has not seen the announcement for a waiting period']
+    after the centre starts them again: 0
+rosters: new  | middle roster signed the change: 3 [None, None, None]
+    second roster (compares from, settled): {104: (2, 1), 105: (2, 1), 106: (2, 1), 107: (2, 1)}
+    third roster  (compares from, settled): {108: (3, 0), 109: (3, 0), 110: (3, 0), 111: (3, 0)}
+    signatures on five snapshots over 120 days (quorum 3, four honest and reachable): [4, 4, 4, 4, 4] | they say: ['None']
+    after the centre starts them again: 4
+rosters: same | middle roster signed the change: 0 []
+    second roster (compares from, settled): {100: (2, 1), 101: (2, 1), 102: (2, 1), 103: (2, 1)}
+    third roster  (compares from, settled): {100: (2, 1), 101: (2, 1), 102: (2, 1), 103: (2, 1)}
+    signatures on five snapshots over 120 days (quorum 3, four honest and reachable): [4, 4, 4, 4, 4] | they say: ['None']
+    after the centre starts them again: 4
+rosters: same | middle roster signed the change: 2 [None, None]
+    second roster (compares from, settled): {100: (2, 1), 101: (2, 1), 102: (2, 1), 103: (2, 1)}
+    third roster  (compares from, settled): {100: (3, 0), 101: (3, 0), 102: (2, 1), 103: (2, 1)}
+    signatures on five snapshots over 120 days (quorum 3, four honest and reachable): [4, 4, 4, 4, 4] | they say: ['None']
+    after the centre starts them again: 4
+rosters: same | middle roster signed the change: 3 [None, None, None]
+    second roster (compares from, settled): {100: (2, 1), 101: (2, 1), 102: (2, 1), 103: (2, 1)}
+    third roster  (compares from, settled): {100: (3, 0), 101: (3, 0), 102: (3, 0), 103: (3, 0)}
+    signatures on five snapshots over 120 days (quorum 3, four honest and reachable): [4, 4, 4, 4, 4] | they say: ['None']
+    after the centre starts them again: 4
+=== p05_late_start_needs_dropped_leaves.py
+the late witness is new | nine days under the new roster: [3, 3, 3, 3, 3, 3, 3, 3, 3]
+    leaves dropped, by snapshot: [True, True, True, False]... | the late witness starts: 'the leaves are not sorted, or do not make the root'
+    it signs: 'the roster before has not sealed this centre' | it catches up to the newest witnessed: 'the roster before has not sealed this centre'
+    signatures once the dishonest one stops (quorum 3; honest and reachable: 3), over 60 days: [2, 2, 2, 2]
+    given the leaves the rule lets the centre drop, it starts: None
+the late witness is of both rosters, one behind | nine days under the new roster: [3, 3, 3, 3, 3, 3, 3, 3, 3]
+    leaves dropped, by snapshot: [True, True, True, False]... | the late witness starts: 'the leaves are not sorted, or do not make the root'
+    it signs: 'the roster before has not sealed this centre' | it catches up to the newest witnessed: 'the roster before has not sealed this centre'
+    signatures once the dishonest one stops (quorum 3; honest and reachable: 3), over 60 days: [2, 2, 2, 2]
+    given the leaves the rule lets the centre drop, it starts: None
+=== p06_objection_lost_to_the_new_date.py
+hear first  | witnesses holding the owner's objection before the manifest: 2 | still holding after their first signature under it: 0
+    snapshots: [('nothing', 4), ('nothing', 4), ('nothing', 4), ('nothing', 4), ('nothing', 4)]
+    a reader that needs witnesses, on the newest: accepted, identity the owner`s
+learn first | witnesses holding the owner's objection before the manifest: 2 | still holding after their first signature under it: 0
+    snapshots: [('announced', 4), ('announced', 4), ('announced', 4), ('change', 4), ('change', 4)]
+    a reader that needs witnesses, on the newest: accepted, identity THEIRS
+=== p08_counted_but_not_shown.py
+manifest: none         centre has the newest signed again: False
+    each witness serves, before the manifest: ['the announcement']
+    on each of the six days after it: ['the announcement']
+    days each has counted on day six: [6, 6, 6, 6]
+    the last call: 4 signatures | the change: 4 signatures, identity THEIRS | a reader that needs witnesses: accepted
+manifest: same four    centre has the newest signed again: False
+    each witness serves, before the manifest: ['the announcement']
+    on each of the six days after it: ['this witness has signed nothing for that centre under the manifest it holds']
+    days each has counted on day six: [6, 6, 6, 6] | (`site` still proves the entry from the registry `latest` will not serve: 1 leaf)
+    the last call: 4 signatures | the change: 4 signatures, identity THEIRS | a reader that needs witnesses: accepted
+manifest: three of four centre has the newest signed again: False
+    each witness serves, before the manifest: ['the announcement']
+    on each of the six days after it: ['this witness has signed nothing for that centre under the manifest it holds']
+    days each has counted on day six: [6, 6, 6, None] | (`site` still proves the entry from the registry `latest` will not serve: 1 leaf)
+    the last call: 3 signatures | the change: 3 signatures, identity THEIRS | a reader that needs witnesses: accepted
+manifest: same four    centre has the newest signed again: True 
+    each witness serves, before the manifest: ['the announcement']
+    on each of the six days after it: ['the announcement']
+    days each has counted on day six: [6, 6, 6, 6]
+    the last call: 4 signatures | the change: 4 signatures, identity THEIRS | a reader that needs witnesses: accepted
+=== p09_two_paths_that_differ.py
+1. catch_up: compares from 3 (the call) | settled: False | objection kept: True | count restarted: True | signs the call: the owner withdrew this announcement
+   begin   : compares from 3 (the call) | settled: True | objection kept: False | count restarted: False | signs the call: yes
+2. after catch_up: counts from now: True | serves: 'this witness has signed nothing for that centre under the manifest it holds'
+   a week on, having signed and served nothing in between, it signs the last call: True
+   after begin (re-base): holds a count: False | serves: 'this witness has signed nothing for that centre under the manifest it holds'
+3. latest: 'this witness has signed nothing for that centre under the manifest it holds' | site() from the same unsigned registry: a proof of 1 leaf, announcement shown: True
+4. begin with one snapshot's leaves None: TypeError: object of type 'NoneType' has no len() | last 2 -> 3, count kept: True -> False | floor set: False | open: False
+=== p10_attacks_that_failed.py
+1. twin of a witnessed snapshot sealed by the dishonest witness: ['the sealed heads are not one history', 'the sealed heads are not one history', 'the sealed heads are not one history', 'too few of the roster before have sealed this centre']
+2. objectors after each start (compares from, objection held): [[(2, True), (2, True)], [(2, True), (2, True)], [(2, True), (2, True)]] | signatures on the next snapshot, which shows it: 1 (W2 alone)
+3. made again after its call: old roster says ['a change of identity key must be announced a waiting period ahead'] | new roster compares from [2, 2, 2, 2], settled [1, 1, 1, 1] | on the change: ['a change of identity key must be announced a waiting period ahead']
+4. a call that is not on the history (and has two signatures): new roster compares from [2, 2, 2, 2], settled [0, 0, 0, 0]
+5. announcement kept after the change: 4 sign, settled entries [1, 1, 1, 1] | a second key under the same date: ['a change of identity key must be announced a waiting period ahead'] | and the change to it: ['a change of identity key must be announced a waiting period ahead']
+6. the change as a missed step, for a witness that holds the objection: [['the owner withdrew this announcement'], ['the owner withdrew this announcement'], ['the owner withdrew this announcement']]
+7. compares from 2, floor 3 | asked to sign what it compares from: 'older than where the roster before stopped' | to catch up to it: 'does not follow the last snapshot signed' | a second start from seals that stop earlier: 'the sealed heads are not one history', with every snapshot: None -> (2, 3)
+=== p11_a_rule_that_changes_nothing.py
+without the pruning in _sign_for: 64 tests run, failed: none
+fuzz invariants over 150 seeds: 0 broken
+=== p07_fuzz.py 300 300 mixed
+300 seeds of 300 steps
+no invariant broken
+reached: {'begin accepted': 1253, '... and moved the witness': 65, 'catch_up taken': 18, 'objections held (witness-steps)': 54901, 'settled entries seen (witness-steps)': 1783, 'a change passed': 60}
+=== p07_fuzz.py 400 400 calls
+400 seeds of 400 steps
+no invariant broken
+reached: {'a change passed': 147, 'begin accepted': 1893, '... and moved the witness': 100, 'settled entries seen (witness-steps)': 7054, 'objections held (witness-steps)': 8524, '... on a call, with no count of its own': 1, 'catch_up taken': 25}
+=== p12_objection_dropped_at_a_second_start.py
+first start (compares from, settled): [(2, 0), (2, 0), (2, 0), (2, 0)] | the owner's objection at two of them: ['taken', 'taken'] | on the change: ['this witness has not seen the announcement for a waiting period']
+second start (compares from, settled, objection held): [(2, 1, False), (2, 1, False), (2, 1, False), (2, 1, False)]
+the change: 4 signatures | a reader that needs witnesses: accepted, identity theirs

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Asks the plain listener of this container for /health. Exit 0 where it answers 200.
+# It needs bash and nothing else: the image has no curl.
+set -eu
+exec 3<>"/dev/tcp/127.0.0.1/${PORT:-4000}"
+printf 'GET /health HTTP/1.0\r\nhost: 127.0.0.1\r\n\r\n' >&3
+IFS= read -r status <&3
+case "$status" in
+  *" 200 "*) exit 0 ;;
+  *) exit 1 ;;
+esac

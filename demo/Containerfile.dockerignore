@@ -1,0 +1,32 @@
+# What `podman build -f demo/Containerfile .` and `docker build -f demo/Containerfile .`
+# send as the context: the seven directories the demonstration is built from, and nothing
+# else. Both read this file, because it is named after the Containerfile beside it, and
+# then do not read .dockerignore at the root, which is the centre's image's.
+*
+!core
+!bindings
+!centre
+!witness
+!sitekit
+!device
+!demo
+
+bindings/*
+!bindings/elixir
+
+# What a build leaves, and what the image has no use for.
+**/.build
+**/_build
+**/deps
+**/target
+**/node_modules
+**/tmp
+**/.git
+**/.DS_Store
+**/__pycache__
+**/.env*
+**/*.log
+**/erl_crash.dump
+bindings/elixir/priv/native
+centre/priv/static/assets
+centre/priv/static/cache_manifest.json

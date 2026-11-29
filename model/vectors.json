@@ -1,0 +1,11 @@
+{
+  "note": "Provisional vectors from the Draft 0.3 design model. Labels are length-prefixed.",
+  "derive(k1, 'MC1 ratchet')": "f350b6d4f487338f87bc83acfd97ba6d6128e02591583549a1d9ff60ed5d27ed",
+  "derive(k1, 'MC1 chain' || H('T'))": "43ec13696f4bb8ddbabe0293ba086a5702276db6f2bdcea5e84f8eab9ca936a1",
+  "combine('ctx', [(1, 0..15, k1)])": "f645e0e349e90ec2ceea89b3a9a6c33d50ad82b2c706d3853246d381b7cc57f0",
+  "combine('ctx', [(1, 0..15, k1), (2, 0..15, k2)])": "93b71aa2155697fb133d22d2b8534b8142524374f7d8a10af70b1797d771b995",
+  "combine('ctx', [(4, cid 1, k1), (4, cid 2, k2), (5, zero, k3)])": "32b5d2beb5a5f42a8d1611c975075de766fed00565e75abfff775dda4a1745dc",
+  "session id of k1": "bfd01936debca271e96790662457b805",
+  "advance_key(k1, pid 0..15, gen 1)": "d06efd4d7ef0da8a1cde7c9e3b5248ad850a09608a87254d79d625f2448907ca",
+  "seal(k1, zero nonce, aad 'a', 'hello')": "3370fb2c1a62b4ece49bc220c364ff8c53b0cf6ad3"
+}

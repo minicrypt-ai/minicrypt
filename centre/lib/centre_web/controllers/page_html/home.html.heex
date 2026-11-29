@@ -1,0 +1,81 @@
+<Layouts.app flash={@flash} current={:home}>
+  <section class="intro">
+    <p class="kicker">Minicrypt · a little plan B</p>
+    <h1>This is a key centre.</h1>
+    <p class="lead">
+      Minicrypt gives two parties who have never met a shared symmetric key, with no
+      public-key exchange in it. If the exchange under your TLS or your WireGuard is broken
+      one day, a key made this way still holds.
+    </p>
+    <p>
+      A centre is what makes that possible. It shares a secret with each phone and with each
+      site that registers. When a phone wants to reach a site, the centre issues a ticket,
+      and both ends turn it into the same key.
+    </p>
+  </section>
+
+  <section class="actions" aria-label="What you can do here">
+    <a class="action" href={~p"/phone"}>
+      <span class="kicker">For a phone</span>
+      <h2>Add a phone</h2>
+      <p>
+        One code. The Minicrypt app opens it and asks this centre for a seed over its own
+        connection. The phone then has an account here. No name, no email, no password.
+      </p>
+      <span class="go">Show the code <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="action" href={~p"/site"}>
+      <span class="kicker">For a service you run</span>
+      <h2>Register a site</h2>
+      <p>
+        The site sends this centre a record signed by its identity key. The centre checks
+        that the name answers for that key over HTTPS, and publishes what it accepted.
+      </p>
+      <span class="go">How to register <span aria-hidden="true">→</span></span>
+    </a>
+  </section>
+
+  <section class="facts">
+    <p class="kicker">What that means for you</p>
+    <dl>
+      <div>
+        <dt>What the centre knows</dt>
+        <dd>
+          One chain key for each phone and one for each site. From those it can compute its
+          own contribution to every key it helps make. With one centre that is the whole
+          symmetric part of the key. With two it is half, and half opens nothing.
+        </dd>
+      </div>
+      <div>
+        <dt>What it does not keep</dt>
+        <dd>
+          Which phone asked for a ticket to which site. A ticket lasts 600 seconds, and the
+          centre stores nothing that links the account to the site once it has answered.
+        </dd>
+      </div>
+      <div>
+        <dt>What a key from here is worth</dt>
+        <dd>
+          As much as the way its seeds arrived. A seed that crossed a network earns level 1.
+          A seed handed over in person earns level 2, and two from unrelated people earn
+          level 3. Each page here says which level it gives.
+        </dd>
+      </div>
+      <div>
+        <dt>What the centre publishes</dt>
+        <dd>
+          Every site it holds, in a snapshot it signs at least once an hour. Each snapshot
+          names the one before, so the centre cannot quietly change what it said. Anyone can
+          fetch a snapshot and a proof that a site is or is not in it.
+        </dd>
+      </div>
+      <div>
+        <dt>What is not built</dt>
+        <dd>
+          Introducers. A phone starts here with a seed it fetched over TLS, and a site with a
+          component over TLS or one its operator carries.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Layouts.app>

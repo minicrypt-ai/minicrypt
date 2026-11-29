@@ -1,0 +1,5 @@
+#!/bin/sh
+# Starts the centre with its listeners open.
+set -eu
+cd -P -- "$(dirname -- "$0")"
+PHX_SERVER=true exec ./centre start

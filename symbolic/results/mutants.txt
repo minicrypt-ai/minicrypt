@@ -1,0 +1,12 @@
+caught      T_sym_MUT_nosig: attack (exists-trace): verified (27 steps)
+caught      T_sym_MUT_noreqhash: attack (exists-trace): verified (36 steps)
+caught      T_sym_MUT_noarsig: attack (exists-trace): verified (33 steps)
+caught      T_sym_MUT_arnopolicy: attack (exists-trace): verified (21 steps)
+caught      T_hyb_MUT_noshare: attack (exists-trace): verified (36 steps)
+caught      T_hyb_MUT_nosig: attack (exists-trace): verified (31 steps)
+caught      F_sym_MUT_dropsecond: root_secret (all-traces): falsified - found trace (14 steps)
+caught      T_sym_MUT_openticket: attack (exists-trace): verified (17 steps); attack_site_secrecy (exists-trace): verified (27 steps); contribution_secret (all-traces): falsified - found trace (7 steps)
+caught      T_hyb_MUT_noarsig: attack (exists-trace): verified (42 steps); agreement_needs_unbroken_exchange (all-traces): verified (137 steps); 9 of 9 lemmas verified
+caught      T_hyb_MUT_noreqhash: attack (exists-trace): verified (45 steps); agreement_needs_unbroken_exchange (all-traces): verified (745 steps); 9 of 9 lemmas verified
+no attack   T_sym_MUT_noidctx: 13 of 13 lemmas verified
+no attack   T_hyb_MUT_noidctx: 16 of 16 lemmas verified

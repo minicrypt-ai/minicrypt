@@ -1,0 +1,30 @@
+# The image is built from centre/, bindings/elixir/ and core/ and from nothing else.
+*
+!centre
+!bindings
+!core
+
+bindings/*
+!bindings/elixir
+
+# What a build leaves, and what an image has no use for.
+**/_build
+**/deps
+**/target
+**/node_modules
+**/tmp
+**/.git
+**/.DS_Store
+**/__pycache__
+**/.env*
+**/*.log
+**/erl_crash.dump
+bindings/elixir/priv/native
+bindings/elixir/test
+bindings/elixir/mutation_check.exs
+centre/priv/static/assets
+centre/priv/static/cache_manifest.json
+centre/test
+centre/model_driver
+centre/mutation_check.exs
+core/mutation_check.py

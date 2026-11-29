@@ -1,0 +1,92 @@
+# The demonstration (demo/) as an image. Build it from the repository root:
+#
+#     podman build -f demo/Containerfile -t minicrypt-demo .
+#     podman run --rm minicrypt-demo
+#
+# `docker` takes the same two lines. demo/container.sh does both.
+#
+# Two stages. The first has Rust and Elixir and runs `demo/run.sh build`. The second has
+# what a run needs and nothing to build with: the programs, PostgreSQL, curl on OpenSSL 3.5,
+# and the tools of the WireGuard step. A run is `demo/run.sh run`, as uid 10001, on a
+# PostgreSQL cluster the script makes for itself. demo/README.md, "In a container".
+#
+# The context is the repository, less what demo/Containerfile.dockerignore leaves out.
+
+ARG ELIXIR_IMAGE=docker.io/hexpm/elixir:1.20.5-erlang-29.1.3-debian-trixie-20261123-slim
+ARG RUST_IMAGE=docker.io/library/rust:1.99.0-slim-trixie
+
+FROM ${RUST_IMAGE} AS rust
+
+# ---------------------------------------------------------------- the build
+FROM ${ELIXIR_IMAGE} AS build
+
+# A C compiler and linker, git for two of the centre's dependencies that come from GitHub,
+# certificates for the package registries, and curl and openssl because the script looks
+# for both before it does anything.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends build-essential git ca-certificates curl openssl \
+ && rm -rf /var/lib/apt/lists/*
+
+# The Rust toolchain, as the official image holds it.
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+COPY --from=rust /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH \
+    LANG=C.UTF-8
+
+WORKDIR /minicrypt
+COPY core core
+COPY bindings/elixir bindings/elixir
+COPY centre centre
+COPY witness witness
+COPY sitekit sitekit
+COPY device device
+COPY demo/tool demo/tool
+COPY demo/run.sh demo/run.sh
+
+# - DEMO_JOBS: how many jobs cargo runs at once. Empty: one for each core.
+# - DEMO_SOURCE: what the sources are, for the line "built from" of a run. The image holds
+#   no .git, so the script cannot ask.
+ARG DEMO_JOBS=""
+ARG DEMO_SOURCE=""
+RUN if [ -n "$DEMO_JOBS" ]; then export CARGO_BUILD_JOBS="$DEMO_JOBS"; fi \
+ && DEMO_SOURCE="$DEMO_SOURCE" demo/run.sh build \
+ || { tail -n 60 demo/.build/build.log; exit 1; }
+
+# What a run reads of the build: the six programs, the centre's release, and one line. The
+# script builds under umask 077, as root here, and the run is another user: it may read.
+RUN mkdir -p /out/target/release /out/centre \
+ && cd demo/.build \
+ && cp target/release/mc target/release/minicrypt-site target/release/minicrypt-site-key \
+       target/release/minicrypt-witness target/release/demo-governance target/release/demo-util \
+       /out/target/release/ \
+ && cp -R centre/rel /out/centre/rel \
+ && cp built-from /out/built-from \
+ && chmod -R go+rX /out
+
+# ---------------------------------------------------------------- what runs
+# The same base as the build: the script reads the version of Erlang/OTP from `erl`, and the
+# centre's release links to this Debian.
+FROM ${ELIXIR_IMAGE} AS demo
+
+# PostgreSQL with no cluster of the package's own: the script makes one for each run. Then
+# curl and openssl, and what step 7 calls: wg, ip, ping. unshare and nsenter are in the base.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-common \
+ && sed -ri 's/^#?(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf \
+ && apt-get install -y --no-install-recommends postgresql curl openssl ca-certificates \
+      wireguard-tools iproute2 iputils-ping \
+ && rm -rf /var/lib/apt/lists/*
+
+# PostgreSQL does not run as root. Nor does anything else here.
+RUN groupadd --gid 10001 demo \
+ && useradd --uid 10001 --gid 10001 --create-home --shell /bin/bash demo
+
+COPY --from=build /out /minicrypt/demo/.build
+COPY demo/run.sh /minicrypt/demo/run.sh
+
+ENV LANG=C.UTF-8
+USER 10001:10001
+WORKDIR /minicrypt
+CMD ["demo/run.sh", "run"]

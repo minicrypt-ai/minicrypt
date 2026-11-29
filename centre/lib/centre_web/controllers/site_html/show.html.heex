@@ -1,0 +1,173 @@
+<Layouts.app flash={@flash} current={:site}>
+  <section class="intro">
+    <p class="kicker">Register a site</p>
+    <h1>A site registers itself.</h1>
+    <p class="lead">
+      A site here is a service name and an identity key. The site's own software signs a
+      record with that key and sends it to this centre. The centre then asks the name for
+      the same record over HTTPS, and takes the site if the two agree.
+    </p>
+    <p>
+      Send the <code>SiteRegistration</code>
+      to <code>POST {@endpoint}</code>
+      with the media type <code>application/vnd.minicrypt</code>. Nothing is typed into this
+      page: the identity key signs the record, and that key stays offline.
+    </p>
+  </section>
+
+  <section class="facts">
+    <p class="kicker">What the centre checks</p>
+    <dl>
+      <div>
+        <dt>The record</dt>
+        <dd>
+          The identity key in the record signed it. Its name is in canonical form: lower
+          case, no trailing dot, a port only when it is not 443. It is dated no more than
+          300 seconds ahead.
+        </dd>
+      </div>
+      <div>
+        <dt>The name</dt>
+        <dd>
+          <code>GET https://your-name/.well-known/minicrypt</code>
+          returns the site's signed record, under the same identity key. The centre makes
+          that one request, follows no redirect, and connects to public addresses only.
+        </dd>
+      </div>
+      <div>
+        <dt>The online keys</dt>
+        <dd>
+          Each certificate the record lists is signed by the identity key, runs for at most
+          90 days, and is in date. The centre keeps the ones the record lists and no others.
+        </dd>
+      </div>
+      <div>
+        <dt>A newer record</dt>
+        <dd>
+          It comes under the same identity key with a higher version. A record under another
+          key replaces nothing: a new identity key is announced in the site's entry for seven
+          days first, and the holder of the current key can withdraw the announcement.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="intro">
+    <p class="kicker">What the centre holds</p>
+    <p>
+      The centre says what it accepted in its next snapshot, which it publishes at least once
+      an hour. Look a name up here to read its entry in the latest one.
+    </p>
+
+    <.form :let={_f} for={%{}} action={~p"/site"} method="get" id="lookup-site" class="fields">
+      <label for="site_name">
+        <span class="kicker">Service name</span>
+        <input
+          type="text"
+          id="site_name"
+          name="name"
+          value={@name}
+          placeholder="example.com"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        />
+      </label>
+      <div class="go-form">
+        <button type="submit" class="button">Read the entry</button>
+      </div>
+    </.form>
+
+    <div
+      :if={@found == :not_canonical}
+      id="not-canonical"
+      class="outcome"
+      data-state="expired"
+      role="alert"
+    >
+      <span class="dot" aria-hidden="true"></span>
+      <p>
+        <strong>That is not a service name.</strong>
+        Give a DNS name in lower case, with a port if it is not 443, and no scheme or path.
+        Write an internationalised name in its xn-- form.
+      </p>
+    </div>
+
+    <div
+      :if={@found == :no_snapshot}
+      id="no-snapshot"
+      class="outcome"
+      data-state="waiting"
+      role="status"
+    >
+      <span class="dot" aria-hidden="true"></span>
+      <p><strong>No snapshot yet.</strong> This centre has not published its first.</p>
+    </div>
+
+    <div
+      :if={match?({:absent, _}, @found)}
+      id="absent"
+      class="outcome"
+      data-state="waiting"
+      role="status"
+    >
+      <span class="dot" aria-hidden="true"></span>
+      <p>
+        <strong>Not in snapshot {elem(@found, 1).seq}.</strong>
+        That snapshot is dated {clock(elem(@found, 1).time)}. A site registered since then
+        is in the next one.
+      </p>
+    </div>
+
+    <div
+      :if={match?({:present, _, _}, @found)}
+      id="present"
+      class="outcome"
+      data-state="confirmed"
+      role="status"
+    >
+      <span class="dot" aria-hidden="true"></span>
+      <p>
+        <strong>{if elem(@found, 2).status == 1,
+          do: "Registered and active.",
+          else: "Registered and suspended."}</strong>
+        Snapshot {elem(@found, 1).seq}, dated {clock(elem(@found, 1).time)}, holds version {elem(
+          @found,
+          2
+        ).record_version} of the record. Identity key hash <code>{hex(elem(@found, 2).identity_hash)}</code>. The name was validated on {clock(
+          elem(@found, 2).validated_at
+        )}.
+      </p>
+      <p :if={announced?(elem(@found, 2))} id="announced">
+        <strong>A new identity key is announced.</strong>
+        Its hash is <code>{hex(elem(@found, 2).pending)}</code>, and it takes over at the
+        first snapshot on or after {clock(elem(@found, 2).pending_from)}. The holder of the
+        current key can withdraw it until then.
+      </p>
+    </div>
+  </section>
+
+  <section class="facts">
+    <p class="kicker">What registering is worth</p>
+    <dl>
+      <div>
+        <dt>As much as HTTPS for that name</dt>
+        <dd>
+          It shows that whoever controls the name's web server published this key. It is as
+          strong as DNS and the web's certificates for that name. A phone that pairs with
+          the site pins the identity key for itself and keeps it whatever a centre says
+          later.
+        </dd>
+      </div>
+      <div>
+        <dt>The first component is level 1</dt>
+        <dd>
+          The site's server fetches it over TLS, signed for by an online key. A component
+          that an operator carries to the server's console earns level 2. The site names its
+          operators by a grant its identity key signs, and the operator's phone presents it.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Layouts.app>

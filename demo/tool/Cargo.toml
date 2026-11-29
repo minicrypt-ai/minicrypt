@@ -1,0 +1,24 @@
+[package]
+name = "minicrypt-demo"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Minicrypt Draft 0.8: what the demonstration in demo/ needs and no program of the tree has. A stand-in for governance, and three helpers of the script."
+publish = false
+
+[dependencies]
+minicrypt-core = { path = "../../core", features = ["pq"] }
+getrandom = "0.2"
+zeroize = "1.9"
+# The TLS in front of the site. Same library, version and features as `mc` takes.
+rustls = { version = "0.23.19", default-features = false, features = ["ring", "std", "tls12"] }
+
+# The demonstration's stand-in for governance: its keys, a first manifest, a policy table.
+[[bin]]
+name = "demo-governance"
+path = "src/governance.rs"
+
+# The script's helpers: TLS in front of the site, the times of SLH-DSA, and sizes.
+[[bin]]
+name = "demo-util"
+path = "src/util.rs"

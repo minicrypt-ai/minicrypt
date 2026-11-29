@@ -1,0 +1,49 @@
+[package]
+name = "minicrypt-device"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Minicrypt Draft 0.8, layers 1 to 4: the device's state machine, a facade for apps, and a command-line client."
+publish = false
+
+[features]
+# For tests only. Lets a test or the harness read keys out of a `Device`, to compare them with
+# what the other end holds. A build that handles real keys MUST NOT turn this on.
+inspect = []
+# The command-line client `mc`: a blocking HTTP client around the engine.
+cli = ["dep:ureq", "dep:getrandom", "dep:rustls", "dep:webpki-roots"]
+
+[dependencies]
+minicrypt-core = { path = "../core", features = ["pq"] }
+zeroize = "1.9"
+ureq = { version = "2", optional = true, default-features = false, features = ["tls"] }
+getrandom = { version = "0.2", optional = true }
+# The TLS library under `ureq`, named here for two things (`src/tls.rs`). `mc` offers the
+# hybrid group X25519MLKEM768, which the `aws-lc-rs` provider has and `ring` has not. And it
+# asks the library which key exchange made a connection (the HTTP profile, 4.1).
+rustls = { version = "0.23.27", optional = true, default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+webpki-roots = { version = "0.26", optional = true }
+
+[dev-dependencies]
+minicrypt-device = { path = ".", features = ["inspect"] }
+minicrypt-core = { path = "../core", features = ["pq", "serde"] }
+serde_json = "1"
+
+# Hash-based signatures and ML-KEM are generic code compiled into dependencies. Unoptimised,
+# one signature takes seconds.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[[bin]]
+name = "mc"
+path = "src/bin/mc.rs"
+required-features = ["cli"]
+
+# The line-based harness the Python driver runs against the model (model_driver/drive.py).
+[[bin]]
+name = "mc-harness"
+path = "src/bin/harness.rs"
+required-features = ["inspect"]

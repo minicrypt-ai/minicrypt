@@ -1,0 +1,43 @@
+[package]
+name = "minicrypt-core"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Minicrypt Draft 0.8: primitives, the combiner, derivations, the wire formats of section 12 and the formulas of layer 5."
+publish = false
+
+[features]
+# Hex-string (de)serialisation of every structure, used by the vector tests.
+serde = ["dep:serde"]
+# For tests only. Records the message of every term of every Combine call, for the test section
+# 5.3 requires, and every Seal call. The log keeps keys and bindings in memory.
+audit = []
+# SLH-DSA and the hybrid key exchange. The crates are not a settled choice: see notes/rust-core.md.
+pq = ["dep:ml-kem", "dep:slh-dsa", "dep:x25519-dalek"]
+
+[dependencies]
+sha2 = "0.11"
+hmac = "0.13"
+aes-gcm-siv = "0.12"
+subtle = "2.6"
+zeroize = "1.9"
+serde = { version = "1", features = ["derive"], optional = true }
+ml-kem = { version = "0.3", optional = true }
+slh-dsa = { version = "0.2.0-rc.5", optional = true }
+x25519-dalek = { version = "3", optional = true }
+
+[dev-dependencies]
+minicrypt-core = { path = ".", features = ["serde", "audit", "pq"] }
+serde_json = "1"
+
+# Tests are built optimised. Hash-based signing is generic code that is compiled into this
+# crate, and unoptimised it takes seconds per signature.
+[profile.dev]
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[[example]]
+name = "sigbench"
+required-features = ["pq"]

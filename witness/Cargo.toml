@@ -1,0 +1,44 @@
+[package]
+name = "minicrypt-witness"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Minicrypt Draft 0.8, layer 5: a witness. The state machine of sections 10.5 and 10.6, its durable state, and a server over HTTP."
+publish = false
+
+[features]
+# The server binary `minicrypt-witness`: one small HTTP server and the system's random source.
+server = ["dep:tiny_http", "dep:getrandom"]
+# For tests only. A second signature scheme, Ed25519 in the sizes of `sig_alg` 1, so that the
+# tests and the model driver sign in microseconds and the driver can sign the same bytes in
+# Python. A build that signs for real readers MUST NOT turn this on.
+standin = ["dep:ed25519-dalek"]
+
+[dependencies]
+minicrypt-core = { path = "../core", features = ["pq"] }
+zeroize = "1.9"
+tiny_http = { version = "0.12", optional = true }
+getrandom = { version = "0.2", optional = true }
+ed25519-dalek = { version = "2.2", optional = true, default-features = false, features = ["std"] }
+
+[dev-dependencies]
+minicrypt-witness = { path = ".", features = ["server", "standin"] }
+
+# Hash-based signatures are generic code compiled into dependencies. Unoptimised, one
+# signature takes seconds.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[[bin]]
+name = "minicrypt-witness"
+path = "src/bin/witness.rs"
+required-features = ["server"]
+
+# The line-based harness the Python driver runs beside the model (model_driver/drive.py).
+[[bin]]
+name = "witness-harness"
+path = "src/bin/harness.rs"
+required-features = ["standin"]

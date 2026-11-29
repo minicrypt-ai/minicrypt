@@ -1,0 +1,23 @@
+[package]
+name = "minicrypt_nif"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.91"
+description = "The Elixir binding of minicrypt-core: its primitives, derivations, codec and layer 5 as one NIF library."
+publish = false
+
+[lib]
+name = "minicrypt_nif"
+crate-type = ["cdylib"]
+
+[dependencies]
+minicrypt-core = { path = "../../../../core", features = ["serde", "pq"] }
+# The same version as the hex package in ../../mix.exs.
+rustler = "=0.38.0"
+serde = { version = "1", features = ["derive"] }
+
+# Rustler builds this crate with --release in every Mix environment (`mode: :release` in
+# lib/minicrypt/core/native.ex). A build made by hand with plain `cargo build` is optimised too:
+# unoptimised hash-based signing takes seconds per signature.
+[profile.dev]
+opt-level = 3
